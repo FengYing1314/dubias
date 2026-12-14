@@ -57,6 +57,19 @@ Tokenizer classes are grouped by authoring lab and series. Tokenizers with ident
 ## Change log
 
 <Accordions type="multiple">
+  <Accordion title="2026-12-14 Add DeepSeek V4.1 Flash 1214" id="2026-12-14-deepseek-flash-1214">
+    The 36 reference answers for `deepseek-v4.1-flash-1214` bring the bank to 85 fingerprint identities and 3,637 answers. Reference requests used OpenRouter streaming Chat Completions with `deepseek/deepseek-v4.1-flash-1017`, the pinned official `openrouter/deepseek` route, fallback disabled, and `reasoning_effort=low`. All 36 answers finished naturally on the first attempt and contained exactly the requested number of integers.
+
+    Why does the request model still say `1017`? [DeepSeek’s December 14 announcement](https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update) says the official API switched `deepseek-flash` to `1214`. At collection time, OpenRouter still listed DeepSeek’s route under `1017` with catalog version `20261017`. The reference responses’ `system_fingerprint` changed from `e72d3c7f663d3e1383b00b3884cb4501` in October to `73542ed2c8053d571c85d712aa4ac397` in this batch. The `1214` label relies on the announcement and the pinned route. Response metadata alone cannot verify the dated version.
+
+    Both independent holdout groups used the same request model, protocol, route, and reasoning effort. All six answers finished naturally on the first attempt. All 42 responses reported DeepSeek, the model ID ending in `1017`, and the same system fingerprint. There were no failures, truncations, or manual selections.
+
+    After adding `1214` alone, both new holdout groups ranked it first at 99.75% and 90.97% closed-set confidence, with `1017` second. The two earlier V4.1 Flash versions retained all four correct predictions. Among the same 168 complete historical groups, top-1 hits fell from 155 to 154. Only `gpt-5.4` group 2 changed, ranking `1214` first and the correct model second. Including the new groups, the holdout covered 170/172 groups and 510/516 answers, with 156/170 complete groups correct.
+
+    Retraining yielded 955/1,020 top-1 hits on the nested holdout, with temperature τ of 5.194. Top-candidate confidence had binary NLL of 0.1297, ECE of 0.0133, and AUC of 0.9460.
+
+    [Reference samples and enrollment receipt](https://github.com/Ikaleio/lm-detector-collections/releases/download/deepseek-v4.1-flash-1214-openrouter-deepseek-low-20261214/deepseek-v4.1-flash-1214-openrouter-deepseek-low-20261214.tar.zst) (SHA-256 `efbba87b1db621de2b9c4b66936cbfb41b120a34a245b130941bf5f153d89ca4`) · [Raw holdout requests and responses](https://github.com/Ikaleio/lm-detector-collections/releases/download/deepseek-v4.1-flash-1214-openrouter-deepseek-low-20261214/holdout-deepseek-v4.1-flash-1214.tar.zst) (SHA-256 `f7640a8ae90036352d214ecd3dec821421115f16bfed1d461854268474ef33f3`)
+  </Accordion>
   <Accordion title="2026-12-12 Add GPT-6.3 Astra" id="2026-12-12-gpt-6-3-astra">
     The 36 reference answers for `gpt-6.3-astra` bring the bank to 84 fingerprint identities and 3,601 answers. Reference and holdout requests used the OpenRouter streaming Responses API with `openai/gpt-6.3-astra` (catalog version `openai/gpt-6.3-astra-20261211`), the pinned `openrouter/openai` route, fallback disabled, and `low` reasoning effort. All 36 reference answers and six independent holdout answers finished naturally and passed validation on the first attempt. Every response reported OpenAI as the provider.
 

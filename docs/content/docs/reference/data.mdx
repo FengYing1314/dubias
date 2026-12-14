@@ -57,6 +57,19 @@ data
 ## 变更记录
 
 <Accordions type="multiple">
+  <Accordion title="2026-12-14 新增 DeepSeek V4.1 Flash 1214" id="2026-12-14-deepseek-flash-1214">
+    新增 `deepseek-v4.1-flash-1214` 的 36 条参考回答，参考库增至 85 个指纹身份、3,637 条回答。参考采样通过 OpenRouter 流式 Chat Completions 请求 `deepseek/deepseek-v4.1-flash-1017`，固定官方供应商 `openrouter/deepseek`，关闭回退，设置 `reasoning_effort=low`。36 条回答均在首次尝试自然结束，生成的数字个数全部符合题目要求。
+
+    为什么请求型号仍带 `1017`？[DeepSeek 12 月 14 日的更新公告](https://api-docs.deepseek.com/zh-cn/updates/#deepseek-v41-flash-1214-更新)说明官方 API 的 `deepseek-flash` 已切换到 `1214`。采样时，OpenRouter 仍将官方渠道列在 `1017` 下，目录版本为 `20261017`。两批参考回包的 `system_fingerprint` 也有变化，十月为 `e72d3c7f663d3e1383b00b3884cb4501`，本次为 `73542ed2c8053d571c85d712aa4ac397`。本库依据官方公告和固定渠道标注 `1214`，回包字段本身无法独立确认日期版本。
+
+    两组独立评估沿用相同的请求型号、协议、渠道和推理档位。6 条回答均在首次尝试自然完成。全部 42 条回包的供应商均为 DeepSeek，返回型号均带 `1017`，系统指纹一致，无失败、截断或人工选用。
+
+    单独加入 `1214` 后，两组都将它排在第一，闭集置信度为 99.75% 和 90.97%，第二候选均为 `1017`。前两版 V4.1 Flash 的四组仍全部命中。回放相同的 168 个旧完整组，Top-1 从 155 降至 154，只有 `gpt-5.4` 第 2 组改判为 `1214`，正确型号排在第二。加入新组后，固定评估覆盖 170/172 组、510/516 条回答，完整组命中 156/170。
+
+    本次重训的嵌套留出 Top-1 为 955/1,020，温度 τ 为 5.194。第一候选置信度的二元 NLL 为 0.1297、ECE 为 0.0133、AUC 为 0.9460。
+
+    [参考采样与入库收据](https://github.com/Ikaleio/lm-detector-collections/releases/download/deepseek-v4.1-flash-1214-openrouter-deepseek-low-20261214/deepseek-v4.1-flash-1214-openrouter-deepseek-low-20261214.tar.zst)（SHA-256 `efbba87b1db621de2b9c4b66936cbfb41b120a34a245b130941bf5f153d89ca4`） · [固定评估原始请求与回包](https://github.com/Ikaleio/lm-detector-collections/releases/download/deepseek-v4.1-flash-1214-openrouter-deepseek-low-20261214/holdout-deepseek-v4.1-flash-1214.tar.zst)（SHA-256 `f7640a8ae90036352d214ecd3dec821421115f16bfed1d461854268474ef33f3`）
+  </Accordion>
   <Accordion title="2026-12-12 新增 GPT-6.3 Astra" id="2026-12-12-gpt-6-3-astra">
     新增 `gpt-6.3-astra` 的 36 条参考回答，参考库增至 84 个指纹身份、3,601 条回答。参考采样和固定评估均通过 OpenRouter 流式 Responses 请求 `openai/gpt-6.3-astra`（目录版本 `openai/gpt-6.3-astra-20261211`），固定 `openrouter/openai`、关闭回退，推理档位为 `low`。36 条参考回答和 6 条独立评估回答均在首次尝试自然完成并通过校验，每条回包都标明供应商为 OpenAI。
 
