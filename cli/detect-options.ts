@@ -20,6 +20,7 @@ export function parseApi(value: string): CliApi {
 export interface DetectOptions extends DetectionOptions {
   api: CliApi
   models: string[]
+  retries: number
   input?: string
   output?: string
   bank?: string
@@ -38,10 +39,10 @@ function parseModels(values: string[] | undefined, envModel: string | undefined)
   return raw.flatMap(item => item.split(',')).map(item => item.trim()).filter(Boolean)
 }
 
-export function positiveInteger(value: string, name: string, maximum = Number.MAX_SAFE_INTEGER) {
+function integer(value: string, name: string, minimum: number, maximum = Number.MAX_SAFE_INTEGER) {
   const number = Number(value)
-  if (!/^\d+$/.test(value) || !Number.isSafeInteger(number) || number < 1 || number > maximum) {
-    throw new Error(`${name} must be an integer from 1 to ${maximum}.`)
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(number) || number < minimum || number > maximum) {
+    throw new Error(`${name} must be an integer from ${minimum} to ${maximum}.`)
   }
   return number
 }
@@ -51,7 +52,7 @@ export function parseOptions(args: string[], env = process.env, command: 'detect
   const { values } = parseArgs({ args: args.map(arg => arg === '-ns' ? '--no-stream' : arg), options: {
     model: { type: 'string', short: 'm', multiple: true }, apikey: { type: 'string', short: 'k' }, baseurl: { type: 'string', short: 'b' },
     api: { type: 'string', short: 'a' }, count: { type: 'string' }, parallel: { type: 'string', short: 'p' },
-    repeat: { type: 'string', short: 'n' }, strict: { type: 'boolean', short: 's' },
+    repeat: { type: 'string', short: 'n' }, retries: { type: 'string', short: 'r' }, strict: { type: 'boolean', short: 's' },
     'no-stream': { type: 'boolean' }, timeout: { type: 'string' }, effort: { type: 'string', short: 'e' },
     'service-tier': { type: 'string', short: 't' },
     input: { type: 'string' }, output: { type: 'string' }, bank: { type: 'string' },
@@ -63,7 +64,7 @@ export function parseOptions(args: string[], env = process.env, command: 'detect
   }, strict: true, allowPositionals: false })
   if (values.help) return undefined
   if (standalone) {
-    const unsupported = (['count', 'repeat', 'strict', 'bank', 'challenges', 'tokenizer', 'no-update-check', 'image', 'codex-cli', 'codex-cli-path'] as const)
+    const unsupported = (['count', 'repeat', 'retries', 'strict', 'bank', 'challenges', 'tokenizer', 'no-update-check', 'image', 'codex-cli', 'codex-cli-path'] as const)
       .filter(name => values[name] !== undefined)
     if (unsupported.length) throw new Error(`fpd tokenizer does not use ${unsupported.map(name => `--${name}`).join(', ')}. Use fpd detect for number fingerprint detection.`)
   }
@@ -80,22 +81,22 @@ export function parseOptions(args: string[], env = process.env, command: 'detect
   const serviceTier = Object.hasOwn(TIER_ALIASES, tierInput) ? TIER_ALIASES[tierInput] : SERVICE_TIERS.find(tier => tier.startsWith(tierInput))
   if (!tierInput || !serviceTier) throw new Error('--service-tier must be flex, default, fast, or ultrafast, a prefix, or an alias: f, uf, slow, priority, standard.')
   if (!values.input && api === 'gemini' && serviceTier === 'ultrafast') throw new Error('Gemini API service tiers are default, flex, and priority (fast).')
-  const count = positiveInteger(values.count ?? '3', '--count', 3)
-  const parallel = standalone ? positiveInteger(values.parallel ?? '4', '--parallel', 4)
-    : Math.min(positiveInteger(values.parallel ?? '3', '--parallel', 3), count)
-  const repeat = positiveInteger(values.repeat ?? '1', '--repeat')
+  const count = integer(values.count ?? '3', '--count', 1, 3)
+  const parallel = standalone ? integer(values.parallel ?? '4', '--parallel', 1, 4)
+    : Math.min(integer(values.parallel ?? '3', '--parallel', 1, 3), count)
+  const repeat = integer(values.repeat ?? '1', '--repeat', 1)
+  const retries = integer(values.retries ?? '1', '--retries', 0)
   const timeout = Number(values.timeout ?? (standalone ? String(PROBE_TIMEOUT_MS / 1000) : '120'))
   if (!Number.isFinite(timeout) || timeout < 0.001 || timeout > 2_147_483.647) {
     throw new Error('--timeout must be between 0.001 and 2147483.647 seconds.')
   }
-  if (values.input && (repeat !== 1 || values.challenges || values.count !== undefined)) {
-    throw new Error('--input cannot be combined with --repeat, --challenges, or --count.')
+  if (values.input && (repeat !== 1 || values.challenges || values.count !== undefined || values.retries !== undefined)) {
+    throw new Error('--input cannot be combined with --repeat, --challenges, --count, or --retries.')
   }
   if (values.strict && count !== 3) {
     throw new Error('--strict requires --count 3. Use relaxed mode for one or two samples without confidence scores.')
   }
-  const maxProbes = positiveInteger(values['max-probes'] ?? String(TOKENIZER_MODEL.maximumProbes), '--max-probes', 60)
-  if (maxProbes < TOKENIZER_MODEL.minimumProbes) throw new Error(`--max-probes must be an integer from ${TOKENIZER_MODEL.minimumProbes} to 60.`)
+  const maxProbes = integer(values['max-probes'] ?? String(TOKENIZER_MODEL.maximumProbes), '--max-probes', TOKENIZER_MODEL.minimumProbes, 60)
   // Without --tokenizer, the probe options are mistakes; with --input, no request is sent, but --tokenizer-bank still
   // recomputes a probe saved in the file.
   const unused = (values.input ? ['tokenizer', 'max-probes', 'image'] as const : standalone || values.tokenizer ? [] : ['max-probes', 'tokenizer-bank'] as const)
@@ -133,7 +134,7 @@ export function parseOptions(args: string[], env = process.env, command: 'detect
     }
   }
   return {
-    config, api, models, count, parallel, repeat, timeoutMs: Math.round(timeout * 1000),
+    config, api, models, count, parallel, repeat, retries, timeoutMs: Math.round(timeout * 1000),
     strict: !!values.strict, json: !!values.json,
     updateCheck: !values['no-update-check'] && !env.FPD_NO_UPDATE_CHECK && !env.NO_UPDATE_NOTIFIER,
     input: values.input, output: values.output, bank: values.bank, challenges: values.challenges,

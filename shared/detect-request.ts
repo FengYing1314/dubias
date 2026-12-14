@@ -55,6 +55,8 @@ export interface Sample {
   /** Process transport session, such as the Codex CLI thread ID. */
   transportSessionId?: string
   error?: string
+  /** Earlier failed attempts for this challenge, in order, when the CLI retried it. */
+  previousAttempts?: Sample[]
 }
 
 export const minimumNumbers = (expected: number) => Math.max(80, Math.ceil(expected * 0.55))

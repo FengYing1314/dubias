@@ -9,7 +9,7 @@ The full documentation, in English and Chinese, is at [lm.ikale.io/docs/en/cli](
 ```sh
 npx lmfpd@latest --baseurl https://api.example.com/v1 --apikey sk-xxx --model gpt-6-astra
 npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra -p 3 -n 5
-npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra --count 1
+npx lmfpd@latest -b https://api.example.com/v1 -k sk-xxx -m gpt-6-astra --count 1 -r 0
 npx lmfpd@latest --help
 ```
 
@@ -49,8 +49,9 @@ Explicit flags override environment variables. Credentials do not appear in the 
 | `-b`, `--baseurl` | HTTP or HTTPS base URL, or the complete endpoint. Reads `BASE_URL` if omitted. |
 | `-a`, `--api` | `responses` (default), `chatcompletion`, `message`, or `gemini`. Any prefix works (for example `resp` or `chat`); `cc` also selects `chatcompletion`. |
 | `--count` | Samples requested per round. Integer from 1 to 3. Default: 3. One or two samples produce rankings without confidence scores. |
-| `-p`, `--parallel` | Concurrent samples within a round. Integer from 1 to 3. Default: 3, capped at `--count`. Does not change the number of requests. |
+| `-p`, `--parallel` | Concurrent samples within a round. Integer from 1 to 3. Default: 3, capped at `--count`. |
 | `-n`, `--repeat` | Number of detection rounds. Positive integer. Default: 1. |
+| `-r`, `--retries` | Extra attempts per invalid sample. Defaults to 1. Use `0` to disable retries. |
 | `-s`, `--strict` | Disable automatic truncation. Require `--count 3` and all three complete, valid responses. |
 | `-ns`, `--no-stream` | Request JSON instead of SSE. |
 | `--timeout` | Timeout in seconds. Default: 120. Fractional seconds are supported. |
@@ -94,7 +95,7 @@ Use `--no-update-check` or set `FPD_NO_UPDATE_CHECK=1` to disable the feature.
 
 ## Sampling behavior
 
-Each round generates `--count` random challenges from the existing shared challenge generator (default: three). Use `--count 1` for one API request per round or `--count 2` for two. `-p 1` only serializes the requests; `-n 1` runs one round. The challenge prompts remain unchanged to preserve the sampling method. The CLI interface, help, and local error messages use English.
+Each round generates `--count` random challenges from the shared challenge generator (default: three). Use `--count 1 -r 0` for one sampling request per round. `-p 1` serializes the requests and `-n 1` runs one round. The CLI interface, help, and local error messages use English.
 
 For a fixed single challenge, use `--count 1 --challenges one-challenge.json`; the file must contain a one-element array with `id`, `prompt`, and `expected_count`. A mismatched array length is rejected before any model requests.
 
@@ -104,7 +105,11 @@ A naturally completed sample must contain at least `max(80, ceil(expected_count 
 
 Relaxed mode can rank one or two valid samples, including when that is the requested count. Partial rankings have no confidence scores; confidence calibration requires three valid samples. Strict mode requires `--count 3`, disables the client count limit, waits for complete responses, and skips scoring unless all three samples succeed. When an answer runs past the requested count, the full text is saved and the ranking uses only its first `expected_count` valid integers. Combining `--strict` with `--count 1` or `--count 2` is rejected before any model requests. Provider token limits still apply. Failed samples remain visible and are preserved in saved results.
 
-All requested samples must settle before the next round starts, including failed requests. Each round uses its own concurrency limit, capped at the sample count. The CLI does not retry requests automatically. A failed round does not prevent later rounds from running. When multiple models are given to `fpd detect` (for example `-m gpt-6.2-sol,gpt-6-astra,claude-opus-5.5`), models run sequentially; `--json` and `--output` write a `fpd-detection-batch-v1` report whose `results` array contains one `fpd-detection-v1` report per model.
+The CLI retries each invalid sample once by default, including HTTP errors, timeouts, refusals, incomplete responses, and too few valid numbers. It waits one second and repeats the same challenge with a fresh timeout. Image mode reuses the image and instruction. Codex CLI mode starts a fresh process. The first valid reply ends retries, including a **Capped** reply in relaxed mode. Scoring never triggers a retry.
+
+Use `-r 3` for up to four attempts per challenge, or `-r 0` to disable retries. Retries may incur additional charges and count toward `--parallel`. They stop on cancellation. Tokenizer probes are unaffected. The option is incompatible with `--input`. Live reports record the limit in `request.retries` and keep the final attempt in each sample. Retried samples also include earlier failures in `previousAttempts`, in order.
+
+All samples and retries must finish before the next round starts. A failed round does not prevent later rounds from running. When multiple models are given to `fpd detect` (for example `-m gpt-6.2-sol,gpt-6-astra,claude-opus-5.5`), models run sequentially. `--json` and `--output` write a `fpd-detection-batch-v1` report whose `results` array contains one `fpd-detection-v1` report per model.
 
 The timeout starts when each request is dispatched. For SSE, the first nonempty response-body chunk clears the timer, including a heartbeat or metadata event. Response headers alone do not clear it. No client deadline or Bun idle timeout remains after SSE starts. For JSON, the entire response must arrive before the deadline.
 

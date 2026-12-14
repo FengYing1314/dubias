@@ -1,11 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises'
+import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import type { ImagePrompt } from '@lmfpd/shared/completion-request'
 import type { Bank } from '@lmfpd/shared/types'
 import { supportsSharedDetector } from '@lmfpd/shared/shared-detector'
 import { assertTokenizerBank, type TokenizerBank } from '@lmfpd/shared/tokenizer-bank'
-import { errorMessage, requestEndpoint } from '@lmfpd/shared/detect-request'
+import { acceptedSample, errorMessage, requestEndpoint, requestSample, type Sample } from '@lmfpd/shared/detect-request'
 import { runDetection } from '@lmfpd/shared/detect-run'
-import { parseOptions } from './detect-options'
+import { parseOptions, type DetectOptions } from './detect-options'
 import { requestCodexCliSample } from './codex-cli'
 import { analyzeInput, loadChallenges, readDetector, readJson, serializeMultiResult, serializeResult, type ModelDetectionEntry } from './detect-run'
 import { startUpdateCheck } from './detect-update'
@@ -13,6 +15,33 @@ import type { UpdateCheck } from './detect-update'
 import { createDisplay } from './detect-ui'
 import type { DetectionDisplay } from './detect-ui'
 import { printHelp } from './detect-help'
+
+/** Keep retries inside the same round worker, with a fresh timeout for each attempt. */
+function createSampleRequest({ codexCli, codexCliPath, retries }: DetectOptions): typeof requestSample {
+  const request = codexCli ? requestCodexCliSample.bind(null, codexCliPath) : requestSample
+  if (!retries) return request
+  return async (options, challenge, signal, update) => {
+    // The renderer randomizes both the image and the instruction. Reuse them for this challenge only.
+    const { renderPrompt } = options
+    if (renderPrompt) {
+      let image: ImagePrompt | undefined
+      options = { ...options, renderPrompt: async prompt => image ??= await renderPrompt(prompt) }
+    }
+    let previousAttempts: Sample[] = []
+    const withHistory = (sample: Sample) => previousAttempts.length ? { ...sample, previousAttempts } : sample
+    while (true) {
+      const sample = await request(options, challenge, signal, current => update(withHistory(current)))
+      if (acceptedSample(sample) || sample.state === 'cancelled' || signal.aborted || previousAttempts.length >= retries) {
+        return withHistory(sample)
+      }
+      try { await delay(1000, undefined, { signal }) } catch (error) {
+        if (!signal.aborted) throw error
+      }
+      if (signal.aborted) return withHistory(sample)
+      previousAttempts = [...previousAttempts, sample]
+    }
+  }
+}
 
 export async function runDetectionCommand(args: string[]) {
   let key = ''
@@ -68,10 +97,7 @@ export async function runDetectionCommand(args: string[]) {
       process.on('SIGINT', cancel)
       process.on('SIGTERM', terminate)
       if (!options.json) display = createDisplay(options, bank.models.length, cancel, tokenizerBank)
-      const codexRequest = options.codexCli
-        ? (sampleOptions: Parameters<typeof requestCodexCliSample>[1], challenge: Parameters<typeof requestCodexCliSample>[2], signal: AbortSignal, update: Parameters<typeof requestCodexCliSample>[4]) =>
-            requestCodexCliSample(options.codexCliPath, sampleOptions, challenge, signal, update)
-        : undefined
+      const request = createSampleRequest(options)
       if (!options.input && options.models.length > 1) {
         const batchStartedAt = Date.now()
         const entries: ModelDetectionEntry[] = []
@@ -80,7 +106,7 @@ export async function runDetectionCommand(args: string[]) {
           const model = options.models[index]
           const modelOptions = { ...options, config: { ...options.config, model } }
           display?.setBatch({ index: index + 1, total: options.models.length, model, startedAt: batchStartedAt, entries })
-          const state = await runDetection(modelOptions, bank, detector, next => display?.update(next), abort.signal, challenges, tokenizerBank, codexRequest)
+          const state = await runDetection(modelOptions, bank, detector, next => display?.update(next), abort.signal, challenges, tokenizerBank, request)
           entries.push({ model, state })
           display?.setBatch({ index: index + 1, total: options.models.length, model, startedAt: batchStartedAt, entries })
           if (display) display.update(state)
@@ -97,7 +123,7 @@ export async function runDetectionCommand(args: string[]) {
         else if (entries.some(({ state }) => state.rounds.some(round => round.error))) process.exitCode = 1
       } else {
         const state = options.input ? await analyzeInput(options, bank, detector, tokenizerBank)
-          : await runDetection(options, bank, detector, state => display?.update(state), abort.signal, challenges, tokenizerBank, codexRequest)
+          : await runDetection(options, bank, detector, state => display?.update(state), abort.signal, challenges, tokenizerBank, request)
         if (display) display.update(state)
         else if (state.tokenizerWarning) process.stderr.write(`Warning: ${state.tokenizerWarning}\n`)
         const serialized = serializeResult(state, options, bank, tokenizerBank)

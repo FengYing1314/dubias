@@ -133,21 +133,24 @@ function Dashboard({ state, options, bankSize, tokenizerBank, cancel, saved, fat
       : `First byte ${options.timeoutMs / 1000}s${options.config.stream ? ' · no deadline after SSE starts' : ' · deadline covers the full JSON response'}`}</Text>}
     {latest && <Box flexDirection="column" marginTop={1}>
       {latest.samples.map((sample, index) => {
-        const active = sample.state === 'waiting' || sample.state === 'streaming'
+        const retry = sample.previousAttempts?.length ?? 0
+        const retrying = !latest.finishedAt && sample.state === 'failed' && retry < options.retries
+        const active = retrying || sample.state === 'waiting' || sample.state === 'streaming'
         const time = sample.startedAt ? seconds((sample.finishedAt ?? now) - sample.startedAt) : '—'
         const filled = Math.min(12, Math.round(12 * sample.count / sample.expectedCount))
         const warning = anomalous.includes(index)
-        const color = warning ? 'yellow' : colors[sample.state]
+        const color = warning || retrying ? 'yellow' : colors[sample.state]
         return <Box key={index} flexDirection="column">
           <Box>
             <Box width={5}><Text dimColor>#{index + 1}</Text></Box>
-            <Box width={12}><Text color={color}>{active ? spinner : warning ? '!' : acceptedSample(sample) ? '✓' : sample.state === 'failed' ? '×' : '·'} {labels[sample.state]}</Text></Box>
+            <Box width={12}><Text color={color}>{active ? spinner : warning ? '!' : acceptedSample(sample) ? '✓' : sample.state === 'failed' ? '×' : '·'} {retrying ? 'Retrying' : labels[sample.state]}</Text></Box>
             {columns >= 75 && <Box width={15}><Text color={color}>{'━'.repeat(filled)}<Text dimColor>{'─'.repeat(12 - filled)}</Text></Text></Box>}
             <Box flexGrow={1}><Text>{sample.count}/{sample.expectedCount}</Text></Box>
+            {retry > 0 && !retrying && <Text dimColor>retry {retry} · </Text>}
             {!active && sample.throughput && <Text dimColor>{speed(sample, columns >= 75)} · </Text>}
             <Text dimColor>{time}</Text>
           </Box>
-          {sample.error && <Text color="red" wrap="truncate-end">   {safe(sample.error)}</Text>}
+          {sample.error && <Text color={retrying ? 'yellow' : 'red'} wrap="truncate-end">   {retrying && `Retry ${retry + 1}/${options.retries} in 1s · `}{safe(sample.error)}</Text>}
           {warning && <Text color="yellow" wrap="truncate-end">   Abnormal distribution · every number is 200 or higher</Text>}
         </Box>
       })}
@@ -228,10 +231,12 @@ export function createDisplay(options: DetectOptions, bankSize: number, cancel: 
       if (!terminal && !options.input) {
         const round = state.rounds.at(-1)
         round?.samples.forEach((sample, index) => {
-          const id = `${round.index}:${index}`
+          const retry = sample.previousAttempts?.length ?? 0
+          const id = `${round.index}:${index}:${retry}`
           if (!sample.finishedAt || settled.has(id)) return
           settled.add(id)
-          process.stderr.write(`${prefix()}[${round.index}/${state.total}] Sample ${index + 1}: ${labels[sample.state]} (${sample.count}/${sample.expectedCount})${sample.throughput ? ` · ${speed(sample, true)}` : ''}${sample.error ? ` · ${sample.error}` : ''}\n`)
+          const attempt = retry ? ` (retry ${retry}/${options.retries})` : ''
+          process.stderr.write(`${prefix()}[${round.index}/${state.total}] Sample ${index + 1}${attempt}: ${labels[sample.state]} (${sample.count}/${sample.expectedCount})${sample.throughput ? ` · ${speed(sample, true)}` : ''}${sample.error ? ` · ${sample.error}` : ''}\n`)
         })
         if (round?.finishedAt && !settled.has(`${round.index}`)) {
           settled.add(`${round.index}`)

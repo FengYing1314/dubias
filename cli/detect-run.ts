@@ -121,6 +121,7 @@ export async function analyzeInput(options: DetectOptions, bank: Bank, detector:
             : truncated || wasTruncated ? 'truncated' : 'complete',
           text: truncated ? numbers.slice(0, output.expected_count).join(', ') : output.text,
           rawText: typeof savedSample?.rawText === 'string' ? savedSample.rawText : output.text,
+          previousAttempts: Array.isArray(savedSample?.previousAttempts) ? savedSample.previousAttempts : undefined,
           count: truncated ? output.expected_count : numbers.length, expectedCount: output.expected_count,
           error: strictRejection ? 'This saved sample has no confirmed complete response. Strict mode requires completion evidence.'
             : numbers.length < minimumNumbers(output.expected_count) ? 'Too few valid numbers.' : undefined,
@@ -148,7 +149,7 @@ function buildResult(state: DetectionState, options: DetectOptions, bank: Bank, 
     request: options.input ? undefined : {
       ...(options.codexCli ? { transport: 'codex-cli', model: config.model, effort: config.effort }
         : { ...config, transport: 'api', api: options.api }),
-      count: options.count, parallel: options.parallel, repeat: options.repeat,
+      count: options.count, parallel: options.parallel, repeat: options.repeat, retries: options.retries,
       strict: options.strict, timeout_seconds: options.timeoutMs / 1000, image: options.image, tokenizer: options.tokenizer,
       max_probes: options.tokenizer ? options.maxProbes : undefined },
     bank: { reference_sha256: bank.reference_sha256, models: bank.models.length },
