@@ -57,6 +57,13 @@ data
 ## 变更记录
 
 <Accordions type="multiple">
+  <Accordion title="2026-12-14 移出 openPangu 2.0 系列" id="2026-12-14-retire-openpangu-2-0">
+    从正式库移出 `openpangu-2.0-pro` 和 `openpangu-2.0-flash` 各 36 条参考回答。重建后共有 83 个指纹身份、3,565 条回答。两个型号的四组历史评估记录保留，标记为退役，不再参与评分。前后对比只统计两次评估共有的完整组。
+
+    移出前后，保留的 166 个完整组均命中 152 组。两组首选有变化，均仍未命中。`qwen3.8-omni-flash` 第 2 组从盘古 Pro 改判为 `mimo-v2.5`，`qwen3.8-flash` 第 2 组从盘古 Flash 改判为 `mimo-v2.6-flash`。同日新增的 `deepseek-v4.1-flash-1214` 两组仍排名第一，闭集置信度为 99.76% 和 91.46%。固定评估覆盖 166/168 组、498/504 条回答。
+
+    重训的嵌套留出 Top-1 为 932/996，温度 τ 为 5.202。第一候选置信度的二元 NLL 为 0.1300、ECE 为 0.0126、AUC 为 0.9460。
+  </Accordion>
   <Accordion title="2026-12-14 新增 DeepSeek V4.1 Flash 1214" id="2026-12-14-deepseek-flash-1214">
     新增 `deepseek-v4.1-flash-1214` 的 36 条参考回答，参考库增至 85 个指纹身份、3,637 条回答。参考采样通过 OpenRouter 流式 Chat Completions 请求 `deepseek/deepseek-v4.1-flash-1017`，固定官方供应商 `openrouter/deepseek`，关闭回退，设置 `reasoning_effort=low`。36 条回答均在首次尝试自然结束，生成的数字个数全部符合题目要求。
 

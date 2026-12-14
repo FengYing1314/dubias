@@ -180,7 +180,8 @@ const report = {generated_at: new Date().toISOString(), fingerprint, bank_sha256
   method:'shared-detector-v2',
   probability_status:detector.calibration?'reference_calibrated':'unavailable',
   comparison: {comparable: !!comparable, same_scoring_method:sameScorer, previous_bank_sha256: previous?.bank_sha256 ?? null,
-    correct_group_delta: comparable ? correct - previous.metrics.correct_complete_groups : null,
+    // Retired models still have historical answers but no longer enter the paired comparison.
+    correct_group_delta: comparable ? changes.reduce((sum, change) => sum + Number(change.after_correct) - Number(change.before_correct), 0) : null,
     changes}, groups}
 await mkdir(outputDirectory, {recursive: true})
 await save(join(outputDirectory, 'latest.json'), report)

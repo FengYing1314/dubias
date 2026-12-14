@@ -26,10 +26,9 @@ type SampleLoad = { status: 'loading' } | { status: 'ready'; rows: ReferenceEntr
 
 export default function LibraryModelRoute() {
   const bank = useLoadedBank()
-  const { t, locale } = useI18n()
+  const { t } = useI18n()
   const { modelId = '' } = useParams()
   const model = bank.models.find(m => m.id === modelId)
-  const hideNearestModels = locale === 'zh' && ['openpangu-2.0-pro', 'openpangu-2.0-flash'].includes(modelId)
   const textRef = useRef<HTMLDivElement>(null)
   const slotRef = useRef<HTMLDivElement>(null)
   const paletteSize = usePaletteSize(textRef, slotRef, model?.id)
@@ -50,7 +49,7 @@ export default function LibraryModelRoute() {
               </>
             ) : <h1 className="text-h1">{t('library.notFound')}</h1>}
           </div>
-          {model && !hideNearestModels && model.nearest_models?.length ? <NearestModels neighbors={model.nearest_models} /> : null}
+          {model?.nearest_models?.length ? <NearestModels neighbors={model.nearest_models} /> : null}
           {!model && <PixelShader effect="static" className="mt-3 h-24 w-full max-w-md rounded-xl text-muted-foreground/40" />}
         </div>
         {model?.palette && (

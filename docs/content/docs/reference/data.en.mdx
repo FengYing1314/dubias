@@ -57,6 +57,13 @@ Tokenizer classes are grouped by authoring lab and series. Tokenizers with ident
 ## Change log
 
 <Accordions type="multiple">
+  <Accordion title="2026-12-14 Retire the openPangu 2.0 series" id="2026-12-14-retire-openpangu-2-0">
+    Removing 36 reference answers each for `openpangu-2.0-pro` and `openpangu-2.0-flash` leaves 83 fingerprint identities and 3,565 answers in the rebuilt bank. The four historical holdout groups remain on record as retired and no longer count toward evaluation. Paired comparisons count only complete groups shared by both runs.
+
+    Top-1 hits stayed at 152 across the same 166 complete groups. Two predictions changed and both remained incorrect. Group 2 for `qwen3.8-omni-flash` switched from openPangu Pro to `mimo-v2.5`, and group 2 for `qwen3.8-flash` switched from openPangu Flash to `mimo-v2.6-flash`. Both groups for `deepseek-v4.1-flash-1214`, added earlier the same day, still ranked it first at 99.76% and 91.46% closed-set confidence. The holdout covers 166/168 groups and 498/504 answers.
+
+    Retraining yielded 932/996 top-1 hits on the nested holdout, with temperature τ of 5.202. Top-candidate confidence had binary NLL of 0.1300, ECE of 0.0126, and AUC of 0.9460.
+  </Accordion>
   <Accordion title="2026-12-14 Add DeepSeek V4.1 Flash 1214" id="2026-12-14-deepseek-flash-1214">
     The 36 reference answers for `deepseek-v4.1-flash-1214` bring the bank to 85 fingerprint identities and 3,637 answers. Reference requests used OpenRouter streaming Chat Completions with `deepseek/deepseek-v4.1-flash-1017`, the pinned official `openrouter/deepseek` route, fallback disabled, and `reasoning_effort=low`. All 36 answers finished naturally on the first attempt and contained exactly the requested number of integers.
 
