@@ -11,7 +11,7 @@ import { PixelShader } from '@/components/pixel-shader'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { parseNumbers } from '@/lib/client'
-import { describe } from '@/lib/errors'
+import { describeSampleError } from '@/lib/errors'
 import { useMotionPreset } from '@/lib/motion'
 import type { Challenge, ErrorCode, SampleState } from '@lmfpd/shared/types'
 import type { Throughput } from '@lmfpd/shared/throughput'
@@ -84,6 +84,15 @@ export function SampleCard({ index, challenge, sample, mode, canSample, locked, 
   const count = parseNumbers(visibleText).length
   const replacementFailed = (sample.state === 'rejected' || sample.state === 'stopped') && Boolean(sample.text.trim())
   const unaccepted = !sample.text.trim() && Boolean(sample.draftText?.trim()) && !busy
+  const emptyFailure = mode === 'api' && sample.state === 'rejected' && !visibleText
+  const failure = sample.state === 'rejected' && (
+    <div role="status" className={cn('flex min-w-0 flex-col items-start gap-1', emptyFailure && 'items-center text-center')}>
+      <p className="text-body text-destructive [overflow-wrap:anywhere]">{describeSampleError(i18n, sample)}</p>
+      {sample.errorText && <Button type="button" variant="link" className="h-auto min-h-9 whitespace-normal px-0" onClick={onShowError}>
+        {t('detect.viewError')}
+      </Button>}
+    </div>
+  )
   const min = minimumNumbers(challenge.expected_count)
   const promptNote = t('detect.promptNote')
   const { smooth, reduced } = useMotionPreset()
@@ -155,8 +164,12 @@ export function SampleCard({ index, challenge, sample, mode, canSample, locked, 
       </div>
       <div className="h-px bg-border" />
       <div className="flex min-h-0 flex-col gap-1">
-        <label htmlFor={replyId} className="flex h-6 items-center text-meta text-muted-foreground">{t('detect.reply')}</label>
-        {busy || visibleText || mode === 'manual' ? (
+        <label htmlFor={emptyFailure ? undefined : replyId} className="flex h-6 items-center text-meta text-muted-foreground">{t('detect.reply')}</label>
+        {emptyFailure ? (
+          <div id={replyId} className="flex h-48 shrink-0 items-center justify-center overflow-auto rounded-lg border border-dashed border-input p-3">
+            {failure}
+          </div>
+        ) : busy || visibleText || mode === 'manual' ? (
           <div className="relative">
             <Textarea
               ref={replyRef}
@@ -185,8 +198,8 @@ export function SampleCard({ index, challenge, sample, mode, canSample, locked, 
             {t('detect.waitingSample')}
           </button>
         )}
-        {(sample.state === 'rejected' || replacementFailed || unaccepted) && <div id={`${replyId}-status`} role="status" className="flex flex-col gap-1">
-          {sample.state === 'rejected' && <p className="text-body text-destructive">{describe(i18n, sample.errorCode, sample.httpStatus)}</p>}
+        {!emptyFailure && (sample.state === 'rejected' || replacementFailed || unaccepted) && <div id={`${replyId}-status`} className="flex flex-col gap-1">
+          {failure}
           {replacementFailed && <p className="text-meta text-muted-foreground">{t('detect.previousReplyKept')}</p>}
           {unaccepted && <p className="text-meta text-muted-foreground">{t('detect.partialReplyHelp')}</p>}
         </div>}

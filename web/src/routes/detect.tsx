@@ -46,7 +46,7 @@ function safeError(message: string | undefined, key: string): string | undefined
   if (!message) return undefined
   const redacted = key ? message.replaceAll(key, '[REDACTED]') : message
   return redactPrivateMetadata(redacted
-    .replace(/\bBearer\s+[^\s"',;]+/gi, 'Bearer [REDACTED]')
+    .replace(/\b(?:Bearer|Basic)\s+[^\s"',;]+/gi, '[REDACTED]')
     .replace(/\bsk-[\w-]+/g, '[REDACTED]')
     .replace(/((?:api[_-]?key|authorization|access_token|refresh_token)["']?\s*[:=]\s*["']?)[^\s"',;}]+/gi, '$1[REDACTED]'))
 }
@@ -215,6 +215,16 @@ export default function DetectRoute() {
     let accepted = false
     let startedAt: number | undefined
 
+    // Keep the options from this attempt even if the user edits the form before opening details.
+    function errorDetails(message?: string) {
+      if (!message) return undefined
+      const { apiKey, format, effort, serviceTier } = requestConfig
+      const settings: string[] = [format]
+      if (effort && effort !== 'default') settings.push(`effort=${effort}`)
+      if (serviceTier !== 'default') settings.push(`tier=${serviceTier}`)
+      return safeError(`${message}\n\n${settings.join(' · ')}`, apiKey)
+    }
+
     function applyProgress(progress: CollectionProgress) {
       const challenge = progress.challenges?.[0]
       if (!current() || !challenge || accepted) return
@@ -234,7 +244,7 @@ export default function DetectRoute() {
           state, elapsedMs, throughput: challenge.throughput,
           errorCode: state === 'rejected' ? challenge.errorCode : undefined,
           httpStatus: state === 'rejected' ? challenge.httpStatus : undefined,
-          errorText: state === 'rejected' ? safeError(challenge.error, requestConfig.apiKey) : undefined,
+          errorText: state === 'rejected' ? errorDetails(challenge.error) : undefined,
         })
       }
     }
@@ -245,7 +255,7 @@ export default function DetectRoute() {
       if (!current()) return false
       const coded = error as CodedError
       const sample = samplesRef.current[index]
-      if (isBusyState(sample.state)) patch(index, { state: 'rejected', draftText: sample.text.trim() ? undefined : sample.draftText, errorCode: coded?.code, httpStatus: coded?.httpStatus, errorText: safeError(error instanceof Error ? error.message : undefined, requestConfig.apiKey) })
+      if (isBusyState(sample.state)) patch(index, { state: 'rejected', draftText: sample.text.trim() ? undefined : sample.draftText, errorCode: coded?.code, httpStatus: coded?.httpStatus, errorText: errorDetails(error instanceof Error ? error.message : undefined) })
     }
     if (current()) runs.current.delete(index)
     return accepted

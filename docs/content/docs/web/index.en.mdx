@@ -16,6 +16,8 @@ The detection website [lm.ikale.io](https://lm.ikale.io) is a pure frontend app.
   </Tab>
   <Tab value="API">
     After you fill in the API configuration, the page sends requests upstream one at a time or in parallel with the selected protocol, and shows each reply as it is generated. Verification can start automatically after sampling finishes. Each sample is drawn on its own: while one sample is sampling, you can still start, stop, edit, or clear the others. Stop on a sample card ends only that sample; Stop in the action bar ends all of them.
+
+    If sampling fails, the card shows a troubleshooting hint and the HTTP error status when available. Select “View error details” to see the redacted error message, the protocol and any reasoning effort or service tier you chose for that attempt. Some gateways return 503 when no available account supports the requested settings. Check the model and parameters before retrying.
   </Tab>
 </Tabs>
 
