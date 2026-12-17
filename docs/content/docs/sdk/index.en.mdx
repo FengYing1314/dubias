@@ -39,7 +39,7 @@ go get github.com/Ikaleio/dubias/sdk/go@latest
 pip install lmfpd
 ```
 
-The TypeScript SDK runs on Node.js 22+ and Bun 1.4.4+ and has no dependencies once built. Every Rust call is blocking. The Go SDK needs Go 1.23+. Versions 0.2.1 and earlier remain under the old module path `github.com/Ikaleio/lm-detector/sdk/go`; change the import path when upgrading to 0.2.2. The Python SDK needs Python 3.10+ and depends on `httpx`, `zstandard`, and `numpy`.
+The TypeScript SDK runs on Node.js 22+ and Bun 1.4.4+ and has no dependencies once built. Every Rust call is blocking. The Go SDK needs Go 1.23+. When upgrading from Go SDK 0.2.1 or earlier, change the import path from `github.com/Ikaleio/lm-detector/sdk/go` to `github.com/Ikaleio/dubias/sdk/go`. The Python SDK needs Python 3.10+ and depends on `httpx`, `zstandard`, `numpy` and `wasmtime`.
 
 No package contains reference data. On the first load the SDK downloads about 7.3 MB of compressed data and caches it. The reference data updates automatically. New scoring features require a compatible SDK. See [Reference data](./data.mdx).
 

@@ -39,7 +39,7 @@ go get github.com/Ikaleio/dubias/sdk/go@latest
 pip install lmfpd
 ```
 
-TypeScript 版在 Node.js 22+ 和 Bun 1.4.4+ 上运行，打包后没有依赖。Rust 版的调用都是阻塞的。Go 版要求 Go 1.23+；0.2.1 及更早的版本仍在旧模块路径 `github.com/Ikaleio/lm-detector/sdk/go` 下，升级到 0.2.2 时要改 import 路径。Python 版要求 Python 3.10+，依赖 `httpx`、`zstandard` 和 `numpy`。
+TypeScript 版在 Node.js 22+ 和 Bun 1.4.4+ 上运行，打包后没有依赖。Rust 版的调用都是阻塞的。Go 版要求 Go 1.23+。从 0.2.1 或更早版本升级时，请把旧模块路径 `github.com/Ikaleio/lm-detector/sdk/go` 改为 `github.com/Ikaleio/dubias/sdk/go`。Python 版要求 Python 3.10+，依赖 `httpx`、`zstandard`、`numpy` 和 `wasmtime`。
 
 安装包里不带参考数据。第一次加载时，SDK 下载约 7.3 MB 的压缩数据并缓存，后续参考数据自动更新，评分算法的更新需要对应版本的 SDK，见[参考数据](./data.mdx)。
 

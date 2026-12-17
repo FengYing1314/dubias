@@ -12,7 +12,7 @@ pip install lmfpd
 uv build                   # from sdk/python; writes the sdist and wheel to dist/
 ```
 
-Python 3.10 or newer. Dependencies: `httpx` (with SOCKS support), `zstandard`, and `numpy`.
+Python 3.10 or newer. It uses `httpx` (with SOCKS support), `zstandard`, `numpy` and `wasmtime`. The wheel includes the WebAssembly reranker.
 
 ## Loading reference data
 
