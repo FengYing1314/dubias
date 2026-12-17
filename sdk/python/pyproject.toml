@@ -8,6 +8,7 @@ requires-python = ">=3.10"
 dependencies = [
     "httpx[socks]>=0.28",
     "numpy>=1.26",
+    "wasmtime>=30",
     "zstandard>=0.23",
 ]
 
