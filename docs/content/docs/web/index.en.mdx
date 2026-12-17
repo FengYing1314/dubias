@@ -67,7 +67,7 @@ If the smallest valid number of a sample is 200 or more, the page marks its dist
 
 ## Reference effort
 
-The top candidate links to its reference samples. The listed effort levels describe the requests used to build that reference. The API effort field only controls your outgoing requests. Ranking compares all candidates using the same detector, including all enrolled effort levels for each identity.
+The detector ranks candidate models. It cannot determine which reasoning effort produced a reply. Select the top candidate’s name to see the effort settings used to collect its reference replies in the library. Ranking uses all enrolled levels for each identity. The effort setting in API mode only controls outgoing requests.
 
 The library lists each identity once. If it has several effort levels, select a level on the detail page to see its replies and counts. The original challenge numbers stay in place. A per-challenge override takes precedence over the batch setting. “Default” means no explicit effort was sent. “Not recorded” marks missing historical metadata. Multiple request models can share a fingerprint identity. The reply headers then show the requested model as well.
 

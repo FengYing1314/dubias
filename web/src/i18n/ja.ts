@@ -335,7 +335,6 @@ export const ja: Messages = {
     allFamilies: 'すべてのファミリー',
     allEfforts: 'すべて',
     unknownEffort: '記録なし',
-    referenceEffort: '参照データの推論強度',
     sortByUpdated: '更新日順',
     sortBySamples: 'サンプル数順',
     sortByName: '名前順',

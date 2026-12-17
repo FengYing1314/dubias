@@ -10,8 +10,6 @@ import { SponsorLink } from '@/components/sponsor-link'
 import type { Mode } from '@/components/sample-card'
 import { useI18n } from '@/i18n'
 import { brandLogos } from '@/lib/brand-logos'
-import { useLoadedBank } from '@/lib/bank-context'
-import { referenceLevels } from '@/lib/reference-effort'
 import { listItem, listStagger, spring as motionSpring, useMotionPreset } from '@/lib/motion'
 import { NORMAL_CONFIDENCE_THRESHOLD } from '@/lib/result-confidence'
 import type { Analysis } from '@lmfpd/shared/types'
@@ -48,7 +46,6 @@ export function ResultPanel({ result, palette, anomalous, mode, onReplacePrompts
   const notModel = result.decision === 'not_model'
   const unscorable = notModel || result.decision === 'unscorable' || result.results.length === 0
   const top = result.results[0]
-  const reference = useLoadedBank().models.find(model => model.id === top?.model)
   const logo = top && brandLogos[top.family]
   const topConfidence = top?.probability ?? null
   const lowConfidence = !unscorable && topConfidence !== null && topConfidence < NORMAL_CONFIDENCE_THRESHOLD
@@ -71,15 +68,10 @@ export function ResultPanel({ result, palette, anomalous, mode, onReplacePrompts
             <div className="flex min-w-0 flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
               <div className="flex min-w-0 flex-col gap-1">
                 <span className="text-meta text-muted-foreground">{t('detect.topLabel')}</span>
-                <span className="text-display [overflow-wrap:anywhere]">{top.display_name}</span>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body text-muted-foreground">
-                  {top.family_name && <span>{top.family_name}</span>}
-                  {reference?.reference_efforts?.length ? (
-                    <Link to={`/library/${encodeURIComponent(reference.id)}`} className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [overflow-wrap:anywhere]">
-                      {t('library.referenceEffort')} · {referenceLevels(reference, t)}
-                    </Link>
-                  ) : null}
-                </div>
+                <Link to={`/library/${encodeURIComponent(top.model)}`} className="text-display rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [overflow-wrap:anywhere]">
+                  {top.display_name}
+                </Link>
+                {top.family_name && <span className="text-body text-muted-foreground">{top.family_name}</span>}
               </div>
               {logo && <PixelShader effect="logo" image={logo} className="size-12 shrink-0 text-foreground sm:size-18" />}
             </div>

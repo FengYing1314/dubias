@@ -335,7 +335,6 @@ export const ru: Messages = {
     allFamilies: 'Все семейства',
     allEfforts: 'Все',
     unknownEffort: 'Нет данных',
-    referenceEffort: 'Уровень рассуждения в образцах',
     sortByUpdated: 'Недавно обновлённые',
     sortBySamples: 'По числу образцов',
     sortByName: 'По имени',

@@ -335,7 +335,6 @@ export const zhHant: Messages = {
     allFamilies: '全部系列',
     allEfforts: '全部',
     unknownEffort: '未記錄',
-    referenceEffort: '參考檔位',
     sortByUpdated: '最近更新',
     sortBySamples: '依樣本數',
     sortByName: '依名稱',

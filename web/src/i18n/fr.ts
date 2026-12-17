@@ -335,7 +335,6 @@ export const fr: Messages = {
     allFamilies: 'Toutes les familles',
     allEfforts: 'Tous',
     unknownEffort: 'Non renseigné',
-    referenceEffort: 'Effort de référence',
     sortByUpdated: 'Mises à jour récentes',
     sortBySamples: 'Par échantillons',
     sortByName: 'Par nom',
