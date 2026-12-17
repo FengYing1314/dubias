@@ -20,7 +20,7 @@ d, err := lmfpd.Load(ctx, lmfpd.LoadOptions{Sources: []string{"projects/data"}})
 - No data ships inside the module, so new or retrained models do not need an SDK release.
 - `LoadOptions.Sources` lists base URLs, tried in order. The default is `DefaultDataURLs`: `https://lm.ikale.io/data/`, then `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/`.
   - Each source serves `bundle.json`, which carries the model list, and the zstd chunks of `shared_detector.bin`.
-  - Only the detector is downloaded: about 3.6 MB compressed, 4.5 MB uncompressed. There is no sha256 check.
+  - Only the detector is downloaded: about 7.3 MB compressed, 12 MB uncompressed. There is no sha256 check.
 - A single source that is not an `http(s)://` URL is a local directory, such as `projects/data` or a `fpd retrain --data-dir` output. `Load` reads its `unified_bank.json` and `shared_detector.bin` as they are, with no cache and no network.
 - `LoadOptions.Cache` is the cache file. The default is `<OS cache dir>/lmfpd/data.bin`, where the OS cache dir is `$XDG_CACHE_HOME`, `~/Library/Caches`, `%LOCALAPPDATA%`, or `~/.cache`.
 - `Load` serves from the cache (stale-while-revalidate):
