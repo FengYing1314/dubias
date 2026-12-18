@@ -69,24 +69,28 @@ fn answer<'a>(words: &mut &'a [u32]) -> Option<&'a [u32]> {
 
 // Length-prefixed answers in groups of three. Cache only reference descriptors,
 // keyed by the exact numbers, so different detectors and folds may share a thread.
-fn group(words: &mut &[u32], reference: bool) -> Option<Rc<Features>> {
+pub(super) fn group(words: &mut &[u32], reference: bool) -> Option<Rc<Features>> {
     let start = *words;
     let xs = [answer(words)?, answer(words)?, answer(words)?];
     if !reference {
         return Some(Rc::new(features(xs)));
     }
     let key = &start[..start.len() - words.len()];
-    Some(REFERENCES.with_borrow_mut(|cache| {
+    Some(cached_reference(key, || features(xs)))
+}
+
+pub(super) fn cached_reference(key: &[u32], build: impl FnOnce() -> Features) -> Rc<Features> {
+    REFERENCES.with_borrow_mut(|cache| {
         if let Some(hit) = cache.get(key) {
             return hit.clone();
         }
         if cache.len() >= 1536 {
             cache.clear()
         }
-        let value = Rc::new(features(xs));
+        let value = Rc::new(build());
         cache.insert(key.to_vec(), value.clone());
         value
-    }))
+    })
 }
 
 /// Input contains the shortlist size, each candidate's group count followed by its

@@ -5,6 +5,9 @@ interface Kernel {
   allocate: (words: number) => number
   adjust: () => number
   adjust_v2: () => number
+  prepare_reference: () => number
+  reference_buffer: () => number
+  restore_reference: () => void
 }
 
 export const RERANK_VERSION = 2
@@ -46,4 +49,31 @@ export function rerank(scores: number[], answers: number[][], references: number
   top.forEach((i, j) => { ranking[i] += delta[j] })
   if (!ranking.every(Number.isFinite)) throw new Error('Invalid shortlist ranking.')
   return ranking
+}
+
+/** Preload one reference triple at a time so a browser worker can yield between batches.
+ * The scratch views cannot survive a Wasm memory growth. Copy before returning. */
+export function referenceCodec(first: Uint32Array) {
+  const api = kernel()
+  function load(triple: Uint32Array) {
+    const offset = api.allocate(triple.length)
+    new Uint32Array(api.memory.buffer, offset, triple.length).set(triple)
+  }
+  load(first)
+  const width = api.prepare_reference()
+  if (!width) throw new Error('Invalid reference triple.')
+  const buffer = () => new Float64Array(api.memory.buffer, api.reference_buffer(), width)
+  return {
+    width,
+    prepare(triple: Uint32Array, target?: Float64Array) {
+      load(triple)
+      if (api.prepare_reference() !== width) throw new Error('Unexpected reference feature width.')
+      target?.set(buffer())
+    },
+    restore(triple: Uint32Array, values: Float64Array) {
+      load(triple)
+      buffer().set(values)
+      api.restore_reference()
+    },
+  }
 }

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-18T17:47:23.529Z",
-  "fingerprint": "ef01c741612ca84bab5e17d01db3ae4b153561b90b39d427b2fbcdd377e79b7e",
+  "generated_at": "2026-12-18T19:04:31.758Z",
+  "fingerprint": "806adde45537aed0cddbdbbed88d891282080aed32194b754907696348304520",
   "bank_sha256": "088010abf352b534fbfe208c9fa70e45672cd389f5b41aa8bbd7a1c3a50368bf",
   "reference_sha256": "626da27718236374cb8cc9a77e3643d34cd57160704c8a56e18651be64199c5a",
   "dataset_sha256": "62463d0c3b97711c322025ba59da4d887dcaac56d5fee3e99bc419fc8c3f4a2b",
   "evaluator_sha256": "14b4fdf8fbf24ca7d73085c6533082ceb666d2c67e4ab785527c9109b352ba48",
   "suite_sha256": "e6fa1abd570816ed908becd4ade59cac858b681437858727789ddcea54a9cfc5",
-  "scorer_sha256": "9830f02af9bb00cabe5a3f26b17a0e5c2665bef6498b8917bbaf7921864591c2",
+  "scorer_sha256": "aba8cd24b7378afcb1dd3b15079960b78a1ee6923bfc727814a1b91caba5ed98",
   "test_set_id": "holdout-1eae36fa-5cae-46c5-ac47-877414c628f0",
   "status": "complete-with-failures",
   "collection_complete": true,
@@ -1967,7 +1967,7 @@
   "comparison": {
     "comparable": true,
     "same_scoring_method": false,
-    "previous_bank_sha256": "ca5407a2fbcaf85158767cfc4321a5b1254bbd81fa7f221de86145053e7814a7",
+    "previous_bank_sha256": "088010abf352b534fbfe208c9fa70e45672cd389f5b41aa8bbd7a1c3a50368bf",
     "correct_group_delta": 0,
     "changes": []
   },

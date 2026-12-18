@@ -38,3 +38,70 @@ fn run(transitions: bool) -> *const f64 {
         output.as_ptr()
     })
 }
+
+// The browser persists only the numeric rows of a reference triple. Derive their
+// shape from the first real triple, never from lengths supplied by local storage.
+#[derive(Default)]
+struct Snapshot {
+    widths: Vec<Vec<usize>>,
+    values: Vec<f64>,
+}
+thread_local! {
+    static SNAPSHOT: RefCell<Snapshot> = RefCell::default();
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn prepare_reference() -> usize {
+    INPUT.with_borrow(|input| {
+        let mut words = input.as_slice();
+        let Some(group) = rerank::group(&mut words, true) else {
+            return 0;
+        };
+        if !words.is_empty() {
+            return 0;
+        }
+        SNAPSHOT.with_borrow_mut(|snapshot| {
+            if snapshot.widths.is_empty() {
+                snapshot.widths = group
+                    .iter()
+                    .map(|block| block.iter().map(Vec::len).collect())
+                    .collect();
+            }
+            snapshot.values.clear();
+            for row in group.iter().flatten() {
+                snapshot.values.extend_from_slice(row);
+            }
+            snapshot.values.len()
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn reference_buffer() -> *mut f64 {
+    SNAPSHOT.with_borrow_mut(|snapshot| snapshot.values.as_mut_ptr())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn restore_reference() {
+    SNAPSHOT.with_borrow(|snapshot| {
+        INPUT.with_borrow(|key| {
+            rerank::cached_reference(key, || {
+                let mut values = snapshot.values.as_slice();
+                snapshot
+                    .widths
+                    .iter()
+                    .map(|block| {
+                        block
+                            .iter()
+                            .map(|&width| {
+                                let (row, rest) = values.split_at(width);
+                                values = rest;
+                                row.to_vec()
+                            })
+                            .collect()
+                    })
+                    .collect()
+            });
+        });
+    });
+}
