@@ -57,6 +57,18 @@ data
 ## 变更记录
 
 <Accordions type="multiple">
+  <Accordion title="2026-12-19 Gemini Helium 补采 108 条 AI Studio 参考" id="2026-12-19-helium-supplement">
+    `gemini-helium` 的参考回答从 36 条增至 144 条，全库共 84 个身份、4,069 条回答。沿用原来的 36 道固定挑战再采三轮，通过 OpenRouter 流式 Chat Completions 请求 `google/gemini-helium`，固定 `google-ai-studio`，关闭回退，推理档位为 `low`，输出上限为 8,192 token。四轮均来自 AI Studio。
+
+    新增的 108 条都在首次尝试通过，无失败、重复或人工选取。107 条自然结束，第 4 轮第 14 题在 500 个整数处截断并采用。98 条数量准确，4 条少 1 个，6 条超出要求（含截断的 1 条）。保留采到的原文，评分最多取题目要求的数量。
+
+    在相同的 48 组 Helium 回答上，补采前后各按环境留出，命中从 32 组升至 44 组。两次拟合都排除待评环境中的所有型号和批次。原来的 12 组从 5 升至 10，新增的 36 组从 27 升至 34。剩下 4 组分别判为 Neon（2 组）、Hydrogen（1 组）和 Argon（1 组）。另外四款各有 48 组，Argon 从 38 降至 37，Carbon、Hydrogen 和 Neon 分别保持 43、45 和 48。
+
+    固定评估沿用原回答，覆盖 168/170 组、504/510 条，所有完整组的第一候选均未改变，命中 156 组。Helium 两组均排第一，闭集置信度分别从 64.78% 升至 98.21%、从 78.66% 升至 99.47%。重训的嵌套留出 Top-1 为 1,253/1,333，温度 τ 为 4.307，二元 NLL 为 0.1401，ECE 为 0.0120，AUC 为 0.9281。
+
+    - [第 2 至 4 轮参考批次与入库收据](https://github.com/Ikaleio/lm-detector-collections/releases/download/gemini-helium-openrouter-google-ai-studio-low-20261219-r2-r4/gemini-helium-openrouter-google-ai-studio-low-20261219-r2-r4.tar.zst) · SHA-256 `28ef43f40b08a11f150b26345cac0fa71da6107b932ebd4b2d336ac81da522b8`
+    - [沿用的固定评估原始请求与回包](https://github.com/Ikaleio/lm-detector-collections/releases/download/gemini-helium-openrouter-google-ai-studio-low-20261219/holdout-gemini-helium.tar.zst) · SHA-256 `b827f4334cbcdebfbe02f274827b9c75f10fa53d407ea0dd3abac136a719457d`
+  </Accordion>
   <Accordion title="2026-12-19 参考量修正与序列转移特征" id="2026-12-19-transitions">
     沿用 Helium 入库后的 3,961 条参考回答。所有身份共用同一套[排名与校准](../principles/ranking.mdx)算法。两处线性判别都按参考数量修正模型中心的估计偏差。重排时按候选等权计算均值和标准差，并加入隔位转移、连续三元组、跳幅与转向共 249 个统计量。
 
