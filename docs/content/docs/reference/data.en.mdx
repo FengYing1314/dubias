@@ -57,6 +57,15 @@ Tokenizer classes are grouped by authoring lab and series. Tokenizers with ident
 ## Change log
 
 <Accordions type="multiple">
+  <Accordion title="2026-12-19 Reference counts and sequence transitions" id="2026-12-19-transitions">
+    All 3,961 reference answers from the Helium enrollment remain unchanged. Every identity uses the same [ranking and calibration](../principles/ranking.mdx) algorithm. Both discriminants correct for centroid estimation noise using training sample counts. Shortlist feature normalization gives each candidate equal total weight. The linear kernel adds 249 statistics for lagged transitions, consecutive triples, step sizes and reversals.
+
+    The original algorithm ranked 1,212 of 1,297 held-out reference groups correctly. The intercept correction alone gave 1,213 hits. Adding equal-weight normalization gave 1,212 and adding the transition features gave 1,215. Helium improved from 3/12 to 5/12 at the first step. It finished in the top three in all 12 groups, with three first choices going to Neon, three to Hydrogen and one to Argon. Among the four earlier models with 48 groups each, Carbon rose from 42 to 43 hits. Argon, Hydrogen and Neon held at 38, 45 and 48.
+
+    On the same fixed holdout answers, first-choice hits rose from 155 to 156 with 168/170 groups and 504/510 answers complete. Helium group 1 switched from Neon to Helium. The two Helium groups scored 64.78% and 78.66% closed-set confidence. All eight groups for the four earlier models remained correct. GPT-5.4 group 2 switched from DeepSeek V4.1 Flash 1214 to 1017 and remained incorrect. Holdout binary NLL rose from 0.1590 to 0.1595 and ECE from 0.0396 to 0.0470.
+
+    Nested validation yielded 1,215/1,297 Top-1 hits, τ 4.094, binary NLL 0.1402, ECE 0.0109 and AUC 0.9329. Older clients retain their respective scoring methods and calibration temperatures. The fixed holdout and reference folds are separate regression comparisons.
+  </Accordion>
   <Accordion title="2026-12-19 Gemini Helium" id="2026-12-19-gemini-helium">
     Added 36 reference answers for `gemini-helium`, bringing the bank to 3,961 answers across 84 identities. Both the reference and holdout batches requested `google/gemini-helium` via streaming Chat Completions on OpenRouter with `google-ai-studio` pinned, fallback disabled, low reasoning effort and an 8,192-token limit. The first request pinned to `google-vertex/us` returned HTTP 404. OpenRouter listed only Google AI Studio at collection time, so the bank has no Vertex answers for Helium.
 

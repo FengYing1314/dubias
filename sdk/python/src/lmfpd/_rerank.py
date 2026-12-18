@@ -18,7 +18,7 @@ def _instance():
     return store, wasmtime.Instance(store, module, []).exports(store)
 
 
-def adjust(scores: np.ndarray, answers: Sequence[Sequence[int]], references: list[np.ndarray]) -> None:
+def adjust(scores: np.ndarray, answers: Sequence[Sequence[int]], references: list[np.ndarray], transitions: bool) -> None:
     top = np.argsort(-scores, kind="stable")[:4]
     query = [v for answer in answers for v in (len(answer), *answer)]
     words = np.concatenate([[len(top)], *(references[i] for i in top), query]).astype("<u4")
@@ -28,7 +28,7 @@ def adjust(scores: np.ndarray, answers: Sequence[Sequence[int]], references: lis
         offset = exports["allocate"](store, words.size)
         memory = exports["memory"]
         memory.write(store, words.tobytes(), offset)
-        result = exports["adjust"](store)
+        result = exports["adjust_v2" if transitions else "adjust"](store)
         if not result:
             raise ValueError("Invalid reference groups for shortlist ranking.")
         changes = memory.read(store, result, result + 8 * len(top))

@@ -4,7 +4,10 @@ interface Kernel {
   memory: WebAssembly.Memory
   allocate: (words: number) => number
   adjust: () => number
+  adjust_v2: () => number
 }
+
+export const RERANK_VERSION = 2
 
 let instance: Kernel | undefined
 function kernel() {
@@ -21,7 +24,7 @@ export function packGroup(answers: number[][]) {
 }
 
 /** Only a complete triple can be compared on cross-answer features. */
-export function rerank(scores: number[], answers: number[][], references: number[][]) {
+export function rerank(scores: number[], answers: number[][], references: number[][], version: 1 | 2) {
   if (answers.length !== 3 || answers.some(x => x.length < 80)) return scores
   const top = scores.map((_, i) => i).sort((a, b) => scores[b] - scores[a]).slice(0, 4)
   const query = packGroup(answers)
@@ -36,7 +39,7 @@ export function rerank(scores: number[], answers: number[][], references: number
     pos += references[i].length
   }
   input.set(query, pos)
-  const output = api.adjust()
+  const output = version === 2 ? api.adjust_v2() : api.adjust()
   if (!output) throw new Error('Invalid reference groups for shortlist ranking.')
   const delta = new Float64Array(api.memory.buffer, output, top.length)
   const ranking = scores.slice()

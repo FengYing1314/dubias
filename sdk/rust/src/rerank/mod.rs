@@ -28,12 +28,15 @@ fn turns(d: &[f64]) -> Vector {
 }
 
 fn features(xs: [&[u32]; 3]) -> Features {
-    let mut blocks = vec![vec![]; 17];
+    let mut blocks = vec![vec![]; 20];
     let mut summaries = vec![];
     for x in xs {
         let values: Vector = x.iter().map(|&u| u as f64).collect();
         summaries.push(context::describe(&values));
         for (block, values) in blocks.iter_mut().zip(sequence::features(x, &values)) {
+            block.push(values)
+        }
+        for (block, values) in blocks[17..].iter_mut().zip(sequence::transitions(x)) {
             block.push(values)
         }
     }
@@ -88,7 +91,7 @@ fn group(words: &mut &[u32], reference: bool) -> Option<Rc<Features>> {
 
 /// Input contains the shortlist size, each candidate's group count followed by its
 /// reference triples, and finally one query triple. Output follows shortlist order.
-pub(crate) fn score(mut words: &[u32]) -> Option<Vector> {
+pub(crate) fn score(mut words: &[u32], transitions: bool) -> Option<Vector> {
     let (&size, rest) = words.split_first()?;
     if !(2..=4).contains(&size) {
         return None;
@@ -111,5 +114,5 @@ pub(crate) fn score(mut words: &[u32]) -> Option<Vector> {
     if !words.is_empty() {
         return None;
     }
-    Some(kernel::adjust(&groups, &counts))
+    Some(kernel::adjust(&groups, &counts, transitions))
 }

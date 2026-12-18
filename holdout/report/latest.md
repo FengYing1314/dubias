@@ -1,12 +1,12 @@
 # 固定测试集评估
 
-完整三样本组命中 **155/170**；已完成 **168/170** 组、**504/510** 条有效回答。
+完整三样本组命中 **156/170**；已完成 **168/170** 组、**504/510** 条有效回答。
 
-第一候选置信度的二元误差：NLL 0.1590；Brier 0.0495；ECE 0.0396。本段只评估当前库内固定测试，库外误报需另行回放。
+第一候选置信度的二元误差：NLL 0.1595；Brier 0.0500；ECE 0.0470。本段只评估当前库内固定测试，库外误报需另行回放。
 
-证据标识：完整组中 168/168 组标为证据不足，仍保留候选排名。使用冻结的集成排名与排名温度校准层（tau 3.935，20261218T171939001Z-74406d01）。置信度是 84 个参考身份上的闭集概率，按留出环境的参考预测拟合，不含库外概率项；不按固定阈值自动确认身份。
+证据标识：完整组中 168/168 组标为证据不足，仍保留候选排名。使用冻结的集成排名与排名温度校准层（tau 4.094，20261218T173425767Z-0f22ec02）。置信度是 84 个参考身份上的闭集概率，按留出环境的参考预测拟合，不含库外概率项；不按固定阈值自动确认身份。
 
-完整组条件准确率：92.3%；Top-3：98.2%；家族准确率：97.6%。首次已记录尝试按当前网页评分流程计分：54.1%。
+完整组条件准确率：92.9%；Top-3：98.2%；家族准确率：97.6%。首次已记录尝试按当前网页评分流程计分：55.3%。
 
 | 模型 | 第 1 组 | 第 2 组 |
 |---|---|---|
@@ -38,7 +38,7 @@
 | muse-spark-1.3 | ✓ muse-spark-1.3（真值第 1） | ✓ muse-spark-1.3（真值第 1） |
 | kimi-k2.8-preview | 未齐 0/3 | 未齐 0/3 |
 | grok-4.7 | ✓ grok-4.7（真值第 1） | ✓ grok-4.7（真值第 1） |
-| mimo-v2.5 | ✓ mimo-v2.5（真值第 1） | ✗ minimax-m3.1-flash（真值第 8） |
+| mimo-v2.5 | ✓ mimo-v2.5（真值第 1） | ✗ minimax-m3.1-flash（真值第 7） |
 | mimo-v2.5-pro | ✓ mimo-v2.5-pro（真值第 1） | ✓ mimo-v2.5-pro（真值第 1） |
 | mimo-v2.6-flash | ✓ mimo-v2.6-flash（真值第 1） | ✓ mimo-v2.6-flash（真值第 1） |
 | mimo-v2.6-pro | ✓ mimo-v2.6-pro（真值第 1） | ✓ mimo-v2.6-pro（真值第 1） |
@@ -57,16 +57,16 @@
 | claude-sonnet-5.5 | ✓ claude-sonnet-5.5（真值第 1） | ✓ claude-sonnet-5.5（真值第 1） |
 | gpt-6-astra（采样型号 gpt-6-astra） | ✓ gpt-6-astra（真值第 1） | ✓ gpt-6-astra（真值第 1） |
 | gpt-6-astra（采样型号 gpt-6.1-sol） | ✓ gpt-6-astra（真值第 1） | ✓ gpt-6-astra（真值第 1） |
-| gpt-5.4 | ✓ gpt-5.4（真值第 1） | ✗ deepseek-v4.1-flash-1214（真值第 3） |
+| gpt-5.4 | ✓ gpt-5.4（真值第 1） | ✗ deepseek-v4.1-flash-1017（真值第 2） |
 | gpt-5.5 | ✓ gpt-5.5（真值第 1） | ✓ gpt-5.5（真值第 1） |
 | gpt-5.6-sol | ✓ gpt-5.6-sol（真值第 1） | ✓ gpt-5.6-sol（真值第 1） |
 | gpt-5.6-terra | ✓ gpt-5.6-terra（真值第 1） | ✓ gpt-5.6-terra（真值第 1） |
 | gpt-5.6-luna | ✓ gpt-5.6-luna（真值第 1） | ✓ gpt-5.6-luna（真值第 1） |
 | seed-2.0-mini | ✓ seed-2.0-mini（真值第 1） | ✓ seed-2.0-mini（真值第 1） |
 | seed-2.0-lite | ✓ seed-2.0-lite（真值第 1） | ✓ seed-2.0-lite（真值第 1） |
-| qwen3.8-omni-flash | ✓ qwen3.8-omni-flash（真值第 1） | ✗ mimo-v2.5（真值第 13） |
+| qwen3.8-omni-flash | ✓ qwen3.8-omni-flash（真值第 1） | ✗ mimo-v2.5（真值第 12） |
 | seed-2.1-turbo | ✓ seed-2.1-turbo（真值第 1） | ✓ seed-2.1-turbo（真值第 1） |
-| qwen3.8-flash | ✓ qwen3.8-flash（真值第 1） | ✗ mimo-v2.6-flash（真值第 5） |
+| qwen3.8-flash | ✓ qwen3.8-flash（真值第 1） | ✗ mimo-v2.6-flash（真值第 4） |
 | claude-haiku-5.5 | ✓ claude-haiku-5.5（真值第 1） | ✓ claude-haiku-5.5（真值第 1） |
 | muse-wonder | ✓ muse-wonder（真值第 1） | ✓ muse-wonder（真值第 1） |
 | deepseek-v4.1-flash-1017 | ✓ deepseek-v4.1-flash-1017（真值第 1） | ✓ deepseek-v4.1-flash-1017（真值第 1） |
@@ -94,11 +94,12 @@
 | muse-ember-1.1 | ✓ muse-ember-1.1（真值第 1） | ✓ muse-ember-1.1（真值第 1） |
 | gpt-6.3-astra | ✓ gpt-6.3-astra（真值第 1） | ✓ gpt-6.3-astra（真值第 1） |
 | deepseek-v4.1-flash-1214 | ✓ deepseek-v4.1-flash-1214（真值第 1） | ✓ deepseek-v4.1-flash-1214（真值第 1） |
-| gemini-helium | ✗ gemini-4-neon（真值第 2） | ✓ gemini-helium（真值第 1） |
+| gemini-helium | ✓ gemini-helium（真值第 1） | ✓ gemini-helium（真值第 1） |
 
-与上次报告不可直接比较：测试数据或评分代码不同，或尚无上次报告。
+与上次报告使用相同回答配对比较，完整组命中数变化 1；评分方法有变化。
 
-本次没有可列出的预测变动。
+- gpt-5.4:group-2：deepseek-v4.1-flash-1214 → deepseek-v4.1-flash-1017（错误 → 错误）
+- gemini-helium:group-1：gemini-4-neon → gemini-helium（错误 → 正确）
 
 未获得有效回答：
 
@@ -117,4 +118,4 @@
 
 每个原始型号仅两组，合并指纹身份保留各原始型号的全部组。结果用于观察回归，不代表稳定的真实准确率。测试集反复用于调整算法后属于回归验证集，不能继续作为一次性独立泛化评估。失败和缺失不从总计划组数中消失；条件准确率仅使用完整组。所有模型按记录的上游响应及渠道标签评估，不能据此独立认证后端身份。
 
-报告时间：2026-12-18T17:22:33.991Z。参考数据 SHA-256：`70efc8e4ccce81125caa1a7c25c53fa9c005d53745b149f9fd17879f84c105fd`。
+报告时间：2026-12-18T17:36:20.169Z。参考数据 SHA-256：`70efc8e4ccce81125caa1a7c25c53fa9c005d53745b149f9fd17879f84c105fd`。

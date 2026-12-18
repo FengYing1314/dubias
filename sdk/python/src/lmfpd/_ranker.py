@@ -45,7 +45,8 @@ def _calibration_tau(detector: dict[str, Any]) -> float | None:
     binding = head.get("binding") if isinstance(head, dict) else None
     if not isinstance(binding, dict):
         return None
-    tau = head.get("rerank_tau" if "rerank" in detector else "tau")
+    shortlist_tau = "transition_tau" if detector.get("rerank_version") == 2 else "rerank_tau"
+    tau = head.get(shortlist_tau if "rerank" in detector else "tau")
     model_ids = detector.get("model_ids")
     bound_ids = binding.get("model_ids")
     if (head.get("schema") != "shared-confidence-v2" or head.get("method") != "ranking-temperature"
@@ -94,6 +95,7 @@ class Ranker:
         self.positional_bias = np.asarray(positional["bias"])
         self.tau = _calibration_tau(detector)
         self.shortlist = detector.get("rerank")
+        self.transitions = detector.get("rerank_version") == 2
 
     @staticmethod
     def _transform(numbers: np.ndarray, params) -> Vector:
@@ -133,7 +135,7 @@ class Ranker:
             ranking = self._rank([np.asarray(reply, dtype=np.int64) for reply in replies])
         if self.shortlist is not None and len(replies) == 3 and all(len(x) >= 80 for x in replies):
             from ._rerank import adjust
-            adjust(ranking, replies, self.shortlist)
+            adjust(ranking, replies, self.shortlist, self.transitions)
         if not np.isfinite(ranking).all():
             raise ValueError("The ranking produced a non-finite value.")
         return ranking

@@ -27,7 +27,7 @@ var loadKernel = sync.OnceValues(func() (api.Module, error) {
 // One instance owns both the scratch buffer and a bounded cache of reference descriptors.
 var kernelLock sync.Mutex
 
-func adjustShortlist(scores []float64, answers [][]int, references [][]float64) error {
+func adjustShortlist(scores []float64, answers [][]int, references [][]float64, transitions bool) error {
 	top := make([]int, len(scores))
 	for i := range top {
 		top[i] = i
@@ -68,7 +68,11 @@ func adjustShortlist(scores []float64, answers [][]int, references [][]float64) 
 	for i, v := range words {
 		binary.LittleEndian.PutUint32(input[4*i:], v)
 	}
-	output, err := kernel.ExportedFunction("adjust").Call(ctx)
+	entry := "adjust"
+	if transitions {
+		entry = "adjust_v2"
+	}
+	output, err := kernel.ExportedFunction(entry).Call(ctx)
 	if err != nil {
 		return err
 	}

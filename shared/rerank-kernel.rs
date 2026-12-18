@@ -21,7 +21,16 @@ pub extern "C" fn allocate(words: usize) -> *mut u32 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn adjust() -> *const f64 {
-    let Some(scores) = INPUT.with_borrow(|input| rerank::score(input)) else {
+    run(false)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn adjust_v2() -> *const f64 {
+    run(true)
+}
+
+fn run(transitions: bool) -> *const f64 {
+    let Some(scores) = INPUT.with_borrow(|input| rerank::score(input, transitions)) else {
         return std::ptr::null();
     };
     OUTPUT.with_borrow_mut(|output| {
