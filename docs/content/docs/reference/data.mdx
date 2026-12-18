@@ -57,6 +57,18 @@ data
 ## 变更记录
 
 <Accordions type="multiple">
+  <Accordion title="2026-12-19 新增 Gemini Helium" id="2026-12-19-gemini-helium">
+    新增 `gemini-helium` 的 36 条参考回答，全库共 84 个身份、3,961 条回答。参考与独立评估均通过 OpenRouter 流式 Chat Completions 请求 `google/gemini-helium`，固定 `google-ai-studio`，关闭回退，推理档位为 `low`，输出上限为 8,192 token。固定 `google-vertex/us` 的首次请求返回 HTTP 404，OpenRouter 当时仅列出 Google AI Studio，未取得 Vertex 样本。
+
+    36 条参考回答均自然结束。第 5、8 题首次请求遇到 HTTP 429，原题重试成功。第 17、22 题分别多给 3 个和 1 个整数，保留原文，评分按题目要求取前 319 个和 296 个。6 条独立评估回答均首次通过，5 条自然结束，第 1 组第 1 条在达到所需的 322 个整数时截断并采用。无人工选取。两次 429 回包中的账号 ID 已从公开归档隐去。
+
+    沿用 12 月 17 日的排名器入库重训后，166 个旧完整组的首选均未改变，仍命中 154 组。只有 GPT-5.4 第 2 组的真值从第 4 升至第 3。Helium 第 1 组首选为 Neon（37.02%），Helium 排第二（29.98%）。第 2 组命中 Helium（52.36%）。全库覆盖 168/170 组、504/510 条回答，完整组命中 155 组。
+
+    嵌套留出 Top-1 为 1,212/1,297，温度 τ 为 3.935，二元 NLL 为 0.1410，ECE 为 0.0077，AUC 为 0.9358。Helium 的 12 个留出组仅命中 3 组，另有 4 组判为 Neon、4 组判为 Hydrogen、1 组判为 Argon。
+
+    - [参考批次、入库收据与 Vertex 请求记录](https://github.com/Ikaleio/lm-detector-collections/releases/download/gemini-helium-openrouter-google-ai-studio-low-20261219/gemini-helium-openrouter-google-ai-studio-low-20261219.tar.zst) · SHA-256 `32cd230a97f6dbcfd6fb465e9e4b631db4160cb9b7ef0324ad4229f6d4caa865`
+    - [固定评估原始请求与回包](https://github.com/Ikaleio/lm-detector-collections/releases/download/gemini-helium-openrouter-google-ai-studio-low-20261219/holdout-gemini-helium.tar.zst) · SHA-256 `b827f4334cbcdebfbe02f274827b9c75f10fa53d407ea0dd3abac136a719457d`
+  </Accordion>
   <Accordion title="2026-12-17 Astra 与 Sol 多档参考和候选重排" id="2026-12-17-astra-sol">
     新增 `openai/gpt-6-astra`、`openai/gpt-6.1-sol`、`openai/gpt-6.2-sol`、`openai/gpt-6.2-astra` 和 `openai/gpt-6.3-astra` 的高推理档参考。每个请求型号在 `xhigh` 和 `max` 各采 36 条，共 10 批 360 条。通过 OpenRouter 流式 Responses 固定 OpenAI 供应商，关闭回退，设置 `max_output_tokens=8192`。GPT-6 Astra 与 GPT-6.1 Sol 继续共用一个指纹身份。全库共 83 个身份、3,925 条回答。
 

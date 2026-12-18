@@ -57,6 +57,18 @@ Tokenizer classes are grouped by authoring lab and series. Tokenizers with ident
 ## Change log
 
 <Accordions type="multiple">
+  <Accordion title="2026-12-19 Gemini Helium" id="2026-12-19-gemini-helium">
+    Added 36 reference answers for `gemini-helium`, bringing the bank to 3,961 answers across 84 identities. Both the reference and holdout batches requested `google/gemini-helium` via streaming Chat Completions on OpenRouter with `google-ai-studio` pinned, fallback disabled, low reasoning effort and an 8,192-token limit. The first request pinned to `google-vertex/us` returned HTTP 404. OpenRouter listed only Google AI Studio at collection time, so the bank has no Vertex answers for Helium.
+
+    All 36 reference answers ended naturally. Challenges 5 and 8 returned HTTP 429 on the first attempt and succeeded on retry with the same prompts. Challenges 17 and 22 returned three and one extra integers respectively. The reference retains the full text and scoring uses the requested first 319 and 296 integers. All six holdout answers passed on the first attempt. Five ended naturally and the collector capped the first answer in group 1 at the requested 322 integers. No answers were selected manually. The public archive redacts the account ID in both 429 responses.
+
+    After retraining the December 17 ranker, all 166 previously complete groups kept their first choice, with 154 correct. Only GPT-5.4 group 2 changed its true-label rank, moving from fourth to third. Helium group 1 ranked Neon first (37.02%) and Helium second (29.98%). Group 2 ranked Helium first (52.36%). Coverage reached 168/170 groups and 504/510 answers, with 155 correct groups.
+
+    Nested validation yielded 1,212/1,297 Top-1 hits, τ 3.935, binary NLL 0.1410, ECE 0.0077 and AUC 0.9358. Only three of the 12 held-out Helium groups ranked first. Four went to Neon, four to Hydrogen and one to Argon.
+
+    - [Reference batch, enrollment receipt and Vertex request](https://github.com/Ikaleio/lm-detector-collections/releases/download/gemini-helium-openrouter-google-ai-studio-low-20261219/gemini-helium-openrouter-google-ai-studio-low-20261219.tar.zst) · SHA-256 `32cd230a97f6dbcfd6fb465e9e4b631db4160cb9b7ef0324ad4229f6d4caa865`
+    - [Fixed holdout traces](https://github.com/Ikaleio/lm-detector-collections/releases/download/gemini-helium-openrouter-google-ai-studio-low-20261219/holdout-gemini-helium.tar.zst) · SHA-256 `b827f4334cbcdebfbe02f274827b9c75f10fa53d407ea0dd3abac136a719457d`
+  </Accordion>
   <Accordion title="2026-12-17 Astra and Sol multi-effort references and shortlist ranking" id="2026-12-17-astra-sol">
     Added 360 responses across 10 batches for `openai/gpt-6-astra`, `openai/gpt-6.1-sol`, `openai/gpt-6.2-sol`, `openai/gpt-6.2-astra` and `openai/gpt-6.3-astra`. Each requested model contributed 36 answers at each of `xhigh` and `max`. Streaming Responses requests through OpenRouter pinned the OpenAI provider, disabled fallback and set `max_output_tokens=8192`. GPT-6 Astra and GPT-6.1 Sol still share one identity. The bank contains 3,925 responses across 83 identities.
 
