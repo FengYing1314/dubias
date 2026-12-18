@@ -37,8 +37,7 @@ type calibrationHead struct {
 
 // detector is the decoded `shared_detector.bin` (shared/shared-detector.ts SharedDetector).
 type detector struct {
-	rerank                [][]float64
-	transitions           bool
+	rerank                *shortlist
 	schema                string
 	baseSHA256            string
 	sourceReferenceSHA256 string
@@ -226,11 +225,10 @@ func decodeDetector(data []byte) (*detector, error) {
 		if len(raw.Rerank) != len(d.modelIDs) {
 			return nil, errors.New("invalid shortlist references")
 		}
-		d.rerank = t.mat(raw.Rerank)
-		d.transitions = raw.RerankVersion == 2
+		d.rerank = newShortlist(t.mat(raw.Rerank), raw.RerankVersion == 2)
 		if d.calibration != nil {
 			d.calibration.Tau = d.calibration.RerankTau
-			if d.transitions {
+			if d.rerank.transitions {
 				d.calibration.Tau = d.calibration.TransitionTau
 			}
 		}
